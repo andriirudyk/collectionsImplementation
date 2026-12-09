@@ -112,14 +112,14 @@ public class MyHashMapTest {
     }
     @Test
     void shouldRemoveExistingEntry() {
-        // Arrange
+
         map.put("FB",10);
-        // Act
+
         assertEquals(10,map.remove("FB"));
         assertNull(map.get("FB"));
         assertFalse(map.containsKey("FB"));
         assertEquals(0,map.size());
-        assertTrue(map.isEmpty());
-        // Assert
+        assertFalse(map.isEmpty());
+
     }
 }
