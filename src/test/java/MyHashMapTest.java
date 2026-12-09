@@ -117,9 +117,9 @@ public class MyHashMapTest {
 
         assertEquals(10,map.remove("FB"));
         assertNull(map.get("FB"));
-        assertTrue(map.containsKey("FB"));
+        assertFalse(map.containsKey("FB"));
         assertEquals(0,map.size());
-        assertFalse(map.isEmpty());
+        assertTrue(map.isEmpty());
 
     }
 }
