@@ -1,5 +1,4 @@
-import com.example.MyHashMap;
-import org.junit.jupiter.api.BeforeAll;
+import com.example.mapImplementations.MyHashMap;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -121,5 +120,93 @@ public class MyHashMapTest {
         assertEquals(0,map.size());
         assertTrue(map.isEmpty());
 
+    }
+    @Test
+    void shouldSupportNullKey() {
+
+        map.put(null,10);
+
+        assertEquals(10,map.get(null));
+
+        assertTrue(map.containsKey(null));
+
+        assertEquals(1,map.size());
+    }
+    @Test
+    void shouldUpdateNullKey() {
+
+        map.put(null,10);
+
+        map.put(null,20);
+
+        assertEquals(20,map.put(null,10));
+
+        assertEquals(10,map.get(null));
+
+        assertEquals(1,map.size());
+    }
+    @Test
+    void shouldRemoveNullKey() {
+
+        map.put(null,10);
+
+        map.remove(null);
+
+        assertFalse(map.containsKey(null));
+
+        assertEquals(0,map.size());
+    }
+    @Test
+    void shouldResizeWhenThresholdIsExceeded() {
+        assertEquals(16, map.capacity());
+
+        for (int i = 0; i < 13; i++) {
+            map.put("key" + i, i);
+        }
+
+        assertEquals(32, map.capacity());
+        assertEquals(13, map.size());
+
+        for (int i = 0; i < 13; i++) {
+            assertEquals(i, map.get("key" + i));
+        }
+    }
+    @Test
+    void shouldResizeMultipleTimes() {
+        for (int i = 0; i < 100; i++) {
+            map.put("key" + i, i);
+        }
+
+        assertEquals(256,map.capacity());
+
+
+        assertEquals(100,map.size());
+
+        for (int i = 0; i < 100; i++) {
+            assertEquals(i, map.get("key" + i));
+        }
+    }
+    @Test
+    void shouldClearMap() {
+
+        map.put("FB",10);
+        map.put("Ea",20);
+        map.put("java",30);
+
+
+
+        map.clear();
+
+
+        assertEquals(0,map.size());
+
+        assertTrue(map.isEmpty());
+
+        assertFalse(map.containsKey("FB"));
+        assertFalse(map.containsKey("Ea"));
+        assertFalse(map.containsKey("java"));
+
+
+        assertEquals(16,map.capacity());
     }
 }
