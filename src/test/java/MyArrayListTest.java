@@ -1,6 +1,7 @@
 import com.example.listImplementations.MyArrayList;
 import org.junit.jupiter.api.Test;
 
+import java.util.ConcurrentModificationException;
 import java.util.Iterator;
 import java.util.NoSuchElementException;
 
@@ -476,5 +477,121 @@ class MyArrayListTest {
         }
 
         assertEquals(60, sum);
+    }
+    @Test
+    void shouldDetectStructuralModification() {
+        MyArrayList<Integer> list = new MyArrayList<>();
+
+        list.add(10);
+        list.add(20);
+
+        Iterator<Integer> iterator = list.iterator();
+
+        list.add(30);
+
+        assertThrows(ConcurrentModificationException.class,
+                () -> iterator.next());
+    }
+    @Test
+    void shouldDetectModificationAfterAdding() {
+        MyArrayList<Integer> list = new MyArrayList<>();
+
+        list.add(10);
+        list.add(20);
+
+        Iterator<Integer> iterator = list.iterator();
+
+        list.add(30);
+
+        assertThrows(ConcurrentModificationException.class,
+                () -> iterator.next());
+    }
+
+    @Test
+    void shouldDetectModificationAfterRemoving() {
+        MyArrayList<Integer> list = new MyArrayList<>();
+
+        list.add(10);
+        list.add(20);
+
+        Iterator<Integer> iterator = list.iterator();
+
+        list.remove(0);
+
+        assertThrows(ConcurrentModificationException.class,
+                () -> iterator.next());
+    }
+
+    @Test
+    void shouldDetectModificationAfterClear() {
+        MyArrayList<Integer> list = new MyArrayList<>();
+
+        list.add(10);
+
+        Iterator<Integer> iterator = list.iterator();
+
+        list.clear();
+
+        assertThrows(ConcurrentModificationException.class,
+                () -> iterator.next());
+    }
+
+    @Test
+    void shouldAllowSetWithoutInvalidatingIterator() {
+        MyArrayList<Integer> list = new MyArrayList<>();
+
+        list.add(10);
+        list.add(20);
+
+        Iterator<Integer> iterator = list.iterator();
+
+        list.set(0, 50);
+
+        assertEquals(50, iterator.next());
+    }
+    @Test
+    void shouldRemoveElementUsingIterator() {
+        MyArrayList<Integer> list = new MyArrayList<>();
+
+        list.add(10);
+        list.add(20);
+        list.add(30);
+
+        Iterator<Integer> iterator = list.iterator();
+
+        iterator.next();
+        iterator.next();
+        iterator.remove();
+
+        assertEquals(2, list.size());
+        assertEquals(10, list.get(0));
+        assertEquals(30, list.get(1));
+
+        assertEquals(30, iterator.next());
+    }
+    @Test
+    void shouldThrowExceptionWhenRemoveCalledBeforeNext() {
+        MyArrayList<Integer> list = new MyArrayList<>();
+        list.add(10);
+
+        Iterator<Integer> iterator = list.iterator();
+
+        assertThrows(IllegalStateException.class,
+                () -> iterator.remove());
+    }
+    @Test
+    void shouldNotAllowRemovingTwice() {
+        MyArrayList<Integer> list = new MyArrayList<>();
+
+        list.add(10);
+        list.add(20);
+
+        Iterator<Integer> iterator = list.iterator();
+
+        iterator.next();
+        iterator.remove();
+
+        assertThrows(IllegalStateException.class,
+                () -> iterator.remove());
     }
 }

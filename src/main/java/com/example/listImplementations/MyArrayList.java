@@ -1,5 +1,6 @@
 package com.example.listImplementations;
 
+import java.util.ConcurrentModificationException;
 import java.util.Iterator;
 import java.util.NoSuchElementException;
 import java.util.Objects;
@@ -8,6 +9,8 @@ public class MyArrayList<T> implements Iterable<T> {
     private final static int DEFAULT_CAPACITY = 16;
     private Object[] elements;
     private int size;
+    private int modCount;
+
 
     public MyArrayList() {
         elements = new Object[DEFAULT_CAPACITY];
@@ -27,7 +30,7 @@ public class MyArrayList<T> implements Iterable<T> {
         }
         elements[size] = element;
         size++;
-
+        modCount++;
         return true;
     }
 
@@ -44,6 +47,7 @@ public class MyArrayList<T> implements Iterable<T> {
         }
         elements[index] = element;
         size++;
+        modCount++;
     }
 
     public T remove(int index) {
@@ -60,6 +64,7 @@ public class MyArrayList<T> implements Iterable<T> {
         elements[size - 1] = null;
 
         size--;
+        modCount++;
         return temp;
     }
     public boolean remove(Object element) {
@@ -117,18 +122,22 @@ public class MyArrayList<T> implements Iterable<T> {
     public boolean contains(Object element) {
     return indexOf(element)!=-1;
     }
+
     public void clear(){
        for(int i = 0; i<size;i++){
            elements[i] = null;
        }
         size = 0;
+        modCount++;
     }
 
     @Override
     public Iterator<T> iterator() {
         return new Iterator<T>() {
+            private int expectedModCount = modCount;
 
             private int cursor = 0;
+            private int lastRet = -1;
 
             @Override
             public boolean hasNext() {
@@ -137,10 +146,30 @@ public class MyArrayList<T> implements Iterable<T> {
 
             @Override
             public T next() {
+                if(modCount!=expectedModCount){
+                    throw new ConcurrentModificationException();
+                }
                 if(!hasNext()){
                     throw new NoSuchElementException();
                 }
+                lastRet = cursor;
                 return (T) elements[cursor++];
+            }
+            @Override
+            public void remove() {
+
+                if(lastRet == -1){
+                    throw new IllegalStateException();
+                }
+                if(modCount != expectedModCount){
+                    throw new ConcurrentModificationException();
+                }
+                MyArrayList.this.remove(lastRet);
+                cursor = lastRet;
+                lastRet = -1;
+                expectedModCount=modCount;
+
+
             }
         };
     }
