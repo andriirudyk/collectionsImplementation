@@ -157,7 +157,6 @@ public class MyArrayList<T> implements Iterable<T> {
             }
             @Override
             public void remove() {
-
                 if(lastRet == -1){
                     throw new IllegalStateException();
                 }
