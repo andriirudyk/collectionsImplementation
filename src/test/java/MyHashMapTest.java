@@ -2,6 +2,8 @@ import com.example.mapImplementations.MyHashMap;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import java.util.*;
+
 import static org.junit.jupiter.api.Assertions.*;
 
 //pros and cons підходу TDD розібрати
@@ -208,5 +210,94 @@ public class MyHashMapTest {
 
 
         assertEquals(16,map.capacity());
+    }
+    @Test
+    void shouldIterateOverKeys() {
+        MyHashMap<String, Integer> map = new MyHashMap<>();
+
+        map.put("Java", 10);
+        map.put("Python", 20);
+        map.put("Kotlin", 30);
+
+        Iterator<String> iterator = map.keyIterator();
+        Set<String> keys = new HashSet<>();
+
+        while (iterator.hasNext()) {
+            keys.add(iterator.next());
+        }
+
+        assertEquals(Set.of("Java", "Python", "Kotlin"), keys);
+    }
+    @Test
+    void shouldIterateOverCollidingKeys() {
+        MyHashMap<String, Integer> map = new MyHashMap<>();
+
+        map.put("FB", 10);
+        map.put("Ea", 20);
+
+        Iterator<String> iterator = map.keyIterator();
+        Set<String> keys = new HashSet<>();
+
+        while (iterator.hasNext()) {
+            keys.add(iterator.next());
+        }
+
+        assertEquals(Set.of("FB", "Ea"), keys);
+    }
+    @Test
+    void shouldHaveNoNextWhenMapIsEmpty() {
+        MyHashMap<String, Integer> map = new MyHashMap<>();
+
+        assertFalse(map.keyIterator().hasNext());
+    }
+
+    @Test
+    void shouldThrowExceptionWhenIteratorIsExhausted() {
+        MyHashMap<String, Integer> map = new MyHashMap<>();
+
+        Iterator<String> iterator = map.keyIterator();
+
+        assertThrows(NoSuchElementException.class, iterator::next);
+    }
+    @Test
+    void shouldDetectNewKeyDuringIteration() {
+        MyHashMap<String, Integer> map = new MyHashMap<>();
+
+        map.put("Java", 10);
+
+        Iterator<String> iterator = map.keyIterator();
+
+        map.put("Python", 20);
+
+        assertThrows(ConcurrentModificationException.class,
+                iterator::next);
+    }
+
+    @Test
+    void shouldAllowUpdatingExistingValue() {
+        MyHashMap<String, Integer> map = new MyHashMap<>();
+
+        map.put("Java", 10);
+
+        Iterator<String> iterator = map.keyIterator();
+
+        map.put("Java", 99);
+
+        assertEquals("Java", iterator.next());
+    }
+
+    @Test
+    void shouldDetectRemovalDuringIteration() {
+        MyHashMap<String, Integer> map = new MyHashMap<>();
+
+        map.put("Java", 10);
+        map.put("Python", 20);
+
+        Iterator<String> iterator = map.keyIterator();
+
+        map.remove("Java");
+
+        assertThrows(ConcurrentModificationException.class,
+                iterator::next);
     }
 }

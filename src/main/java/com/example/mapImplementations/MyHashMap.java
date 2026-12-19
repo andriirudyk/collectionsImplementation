@@ -1,5 +1,8 @@
 package com.example.mapImplementations;
 
+import java.util.ConcurrentModificationException;
+import java.util.Iterator;
+import java.util.NoSuchElementException;
 import java.util.Objects;
 
 public class MyHashMap<K, V> {
@@ -7,6 +10,7 @@ public class MyHashMap<K, V> {
     private Node<K, V>[] buckets;
     private int size;
     private static final double LOAD_FACTOR = 0.75;
+    private int modCount;
 
     @SuppressWarnings("unchecked")
     public MyHashMap() {
@@ -49,6 +53,7 @@ public class MyHashMap<K, V> {
         newNode.next = buckets[bucketIndex];
         buckets[bucketIndex] = newNode;
         size++;
+        modCount++;
         if (size > buckets.length * LOAD_FACTOR) {
             resize();
         }
@@ -67,7 +72,7 @@ public class MyHashMap<K, V> {
         return null;
     }
 
-    public boolean containsKey(K key) {
+    public boolean containsKey(Object key) {
         int bucketIndex = getBucketIndex(key);
         Node<K, V> current = buckets[bucketIndex];
         while (current != null) {
@@ -90,16 +95,18 @@ public class MyHashMap<K, V> {
                 } else {
                     previous.next = current.next;
                 }
+                modCount++;
                 size--;
                 return current.value;
             }
             previous = current;
             current = current.next;
         }
+
         return null;
     }
 
-    private int getBucketIndex(K key) {
+    private int getBucketIndex(Object key) {
         if (key == null) {
             return 0;
         }
@@ -134,5 +141,61 @@ public class MyHashMap<K, V> {
             buckets[i] = null;
         }
         size = 0;
+        modCount++;
+    }
+
+    public Iterator<K> keyIterator() {
+        return new Iterator<K>() {
+            private Node<K, V> lastReturned = null;
+            private int bucketIndex = 0;
+            private Node<K, V> current;
+            private int expectedModCount = modCount;
+
+            {
+                advanceToNextBucket();
+            }
+
+            private void advanceToNextBucket() {
+                while (current == null && bucketIndex < buckets.length) {
+                    current = buckets[bucketIndex++];
+                }
+            }
+            private void checkForComodification() {
+                if (expectedModCount != modCount) {
+                    throw new ConcurrentModificationException();
+                }
+            }
+
+            @Override
+            public boolean hasNext() {
+                return current != null;
+            }
+
+            @Override
+            public K next() {
+                checkForComodification();
+                if (!hasNext()) {
+                    throw new NoSuchElementException();
+                }
+                lastReturned = current;
+                K key = current.key;
+
+                current = current.next;
+
+                advanceToNextBucket();
+                return key;
+            }
+
+            @Override
+            public void remove() {
+               if(lastReturned == null){
+                   throw new IllegalStateException();
+               }
+              checkForComodification();
+               MyHashMap.this.remove(lastReturned.key);
+               lastReturned = null;
+               expectedModCount = modCount;
+            }
+        };
     }
 }
